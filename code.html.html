@@ -1,0 +1,1121 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cartelera Metin2 | Gelito Digital</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            obsidian: '#0B0C10',
+            surface: '#13161D',
+            surfaceHover: '#1A1F29',
+            gold: '#D4AF37',
+            goldLight: '#F6DC83',
+            ember: '#FF5A1F',
+            crimson: '#9E1B24',
+          },
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Cinzel', 'serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      background-color: #0B0C10;
+      color: #F3F4F6;
+      background-image:
+        radial-gradient(circle at 50% 0%, rgba(212, 175, 55, 0.12), transparent 45%),
+        radial-gradient(circle at 85% 20%, rgba(255, 90, 31, 0.08), transparent 35%);
+    }
+
+    /* Escenario Metin2 */
+    .mt2-hero {
+      position: relative;
+      overflow: hidden;
+      background:
+        radial-gradient(ellipse at 50% 100%, rgba(255, 90, 31, 0.24) 0%, rgba(158, 27, 36, 0.14) 38%, rgba(11, 12, 16, 0.96) 78%),
+        linear-gradient(180deg, #090A0E 0%, #141118 55%, #0B0C10 100%);
+    }
+
+    .mt2-grid-floor {
+      position: absolute;
+      inset: auto 0 0 0;
+      height: 55%;
+      background-image:
+        linear-gradient(to top, rgba(11, 12, 16, 1) 5%, transparent 90%),
+        repeating-linear-gradient(90deg, rgba(212, 175, 55, 0.06) 0 1px, transparent 1px 64px),
+        repeating-linear-gradient(0deg, rgba(255, 90, 31, 0.05) 0 1px, transparent 1px 36px);
+      transform: perspective(520px) rotateX(58deg);
+      transform-origin: bottom;
+      pointer-events: none;
+    }
+
+    /* Jefe Arrador 3D */
+    .boss-stage { perspective: 1100px; }
+    .boss-3d {
+      position: relative;
+      transform-style: preserve-3d;
+      animation: bossBreath 5.2s ease-in-out infinite;
+      transition: transform 0.18s ease-out;
+      will-change: transform;
+    }
+    .boss-aura {
+      position: absolute;
+      inset: 8%;
+      border-radius: 9999px;
+      background: radial-gradient(circle, rgba(255, 90, 31, 0.42) 0%, rgba(158, 27, 36, 0.18) 48%, transparent 72%);
+      filter: blur(18px);
+      animation: auraPulse 3.6s ease-in-out infinite;
+      pointer-events: none;
+    }
+    .boss-img {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-height: 360px;
+      object-fit: contain;
+      -webkit-mask-image: radial-gradient(ellipse 84% 90% at 50% 48%, #000 68%, transparent 99%);
+      mask-image: radial-gradient(ellipse 84% 90% at 50% 48%, #000 68%, transparent 99%);
+      filter: drop-shadow(0 20px 30px rgba(0, 0, 0, 0.85)) drop-shadow(0 0 22px rgba(255, 90, 31, 0.35));
+    }
+    @keyframes bossBreath {
+      0%, 100% { transform: translateY(0px) scale(1); }
+      50% { transform: translateY(-10px) scale(1.025); }
+    }
+    @keyframes auraPulse {
+      0%, 100% { opacity: 0.7; transform: scale(0.96); }
+      50% { opacity: 1; transform: scale(1.06); }
+    }
+
+    /* Brasas y cenizas subiendo */
+    .ember {
+      position: absolute;
+      bottom: -16px;
+      border-radius: 9999px;
+      pointer-events: none;
+      animation: riseEmber linear infinite;
+      opacity: 0;
+    }
+    @keyframes riseEmber {
+      0% { transform: translate3d(0, 0, 0) scale(0.7); opacity: 0; }
+      15% { opacity: 0.95; }
+      75% { opacity: 0.55; }
+      100% { transform: translate3d(var(--drift, 28px), -420px, 0) scale(0.2); opacity: 0; }
+    }
+
+    /* Fondo vivo de cartelera */
+    .catalog-realm { position: relative; overflow: hidden; }
+    .catalog-dust {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        radial-gradient(circle at 18% 25%, rgba(255, 90, 31, 0.11), transparent 32%),
+        radial-gradient(circle at 82% 65%, rgba(212, 175, 55, 0.11), transparent 36%),
+        radial-gradient(circle at 50% 100%, rgba(158, 27, 36, 0.14), transparent 55%);
+    }
+    .dust-spark {
+      position: absolute;
+      border-radius: 9999px;
+      pointer-events: none;
+      animation: floatSpark ease-in-out infinite;
+    }
+    @keyframes floatSpark {
+      0%, 100% { transform: translate3d(0, 0, 0) scale(0.8); opacity: 0.25; }
+      50% { transform: translate3d(var(--dx, 14px), var(--dy, -26px), 0) scale(1.25); opacity: 0.9; }
+    }
+
+    /* Tarjeta Pergamino Metin2 */
+    .scroll-card {
+      position: relative;
+      border-radius: 18px;
+      background:
+        radial-gradient(circle at 50% 0%, rgba(246, 220, 131, 0.14), transparent 55%),
+        radial-gradient(circle at 50% 100%, rgba(255, 90, 31, 0.13), transparent 60%),
+        linear-gradient(165deg, #2b2116 0%, #1d1712 42%, #151210 100%);
+      border: 1px solid rgba(212, 175, 55, 0.42);
+      box-shadow:
+        inset 0 0 0 1px rgba(255, 232, 163, 0.14),
+        inset 0 16px 28px rgba(0, 0, 0, 0.42),
+        0 18px 36px rgba(0, 0, 0, 0.65);
+      transition: transform 0.28s ease, box-shadow 0.28s ease, border-color 0.28s ease;
+    }
+    .scroll-card::before,
+    .scroll-card::after {
+      content: "";
+      position: absolute;
+      left: 10px;
+      right: 10px;
+      height: 8px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #6f5217, #f6dc83 25%, #b88b26 50%, #f6dc83 75%, #6f5217);
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.65);
+      z-index: 20;
+      pointer-events: none;
+    }
+    .scroll-card::before { top: -4px; }
+    .scroll-card::after { bottom: -4px; }
+    .scroll-card:hover {
+      transform: translateY(-6px) scale(1.01);
+      border-color: rgba(246, 220, 131, 0.85);
+      box-shadow:
+        inset 0 0 0 1px rgba(255, 232, 163, 0.3),
+        0 0 28px rgba(255, 90, 31, 0.22),
+        0 24px 46px rgba(0, 0, 0, 0.78);
+    }
+
+    .scroll-inner-box {
+      background: rgba(14, 12, 10, 0.72);
+      border: 1px solid rgba(212, 175, 55, 0.22);
+      box-shadow: inset 0 1px 0 rgba(255, 240, 194, 0.08);
+    }
+
+    .orb-3d {
+      perspective: 400px;
+      animation: orbSpin 5.5s ease-in-out infinite;
+    }
+    @keyframes orbSpin {
+      0%, 100% { transform: rotateY(-18deg) translateY(0px); }
+      50% { transform: rotateY(18deg) translateY(-3px); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .boss-3d, .boss-aura, .ember, .dust-spark, .scroll-card, .orb-3d { animation: none !important; transition: none !important; }
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-gold selection:text-obsidian">
+
+  <!-- Barra de Navegación -->
+  <header class="sticky top-0 z-40 border-b border-gold/20 bg-obsidian/90 backdrop-blur-md">
+    <div class="mx-auto flex max-w-7xl items-center justify-between px-4 py-3.5 sm:px-6 lg:px-8">
+      <a href="#" class="flex items-center gap-3">
+        <img
+          src="https://i.ibb.co/nqkJnQgP/LOGO-JPG-FOTO-SOLA.jpg"
+          alt="Gelito Digital"
+          referrerpolicy="no-referrer"
+          class="h-11 w-auto rounded-lg border border-gold/40 object-contain shadow-[0_0_16px_rgba(212,175,55,0.2)]"
+        />
+        <div>
+          <span class="block font-display text-base font-black tracking-wider text-white sm:text-lg">
+            CARTELERA <span class="text-gold">METIN2</span>
+          </span>
+          <span class="block text-[10px] font-semibold uppercase tracking-[0.2em] text-amber-200/70">
+            Reinos & Aperturas • Gelito Digital
+          </span>
+        </div>
+      </a>
+
+      <div class="flex items-center gap-3">
+        <a
+          href="https://www.facebook.com/share/g/1EPA6rkdrt/"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="hidden rounded-lg border border-gold/25 bg-surface px-3.5 py-2 text-xs font-semibold text-amber-100 transition hover:border-gold hover:text-gold sm:inline-flex"
+        >
+          Grupo Oficial FB
+        </a>
+        <button
+          onclick="openSubmitModal()"
+          class="rounded-lg bg-gradient-to-r from-gold via-goldLight to-gold px-4 py-2 text-xs font-extrabold uppercase tracking-wider text-obsidian shadow-[0_0_18px_rgba(212,175,55,0.3)] transition hover:brightness-110 sm:text-sm"
+        >
+          + Publicar Servidor
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Metin2 con Brasas, Cenizas y Arrador 3D -->
+  <section class="mt2-hero border-b border-gold/25">
+    <div id="embersLayer" class="pointer-events-none absolute inset-0 overflow-hidden"></div>
+    <div class="mt2-grid-floor"></div>
+
+    <div class="relative mx-auto grid max-w-7xl items-center gap-10 px-4 py-14 sm:px-6 lg:grid-cols-12 lg:py-20 lg:px-8">
+      <div class="lg:col-span-7">
+        <div class="mb-4 inline-flex items-center gap-2 rounded-full border border-ember/40 bg-black/60 px-3.5 py-1 text-xs font-semibold text-amber-200">
+          <span class="h-2 w-2 animate-pulse rounded-full bg-ember"></span>
+          Forja Verificada • PC / Mobile • Reseñas Moderadas
+        </div>
+
+        <h1 class="font-display text-3xl font-black tracking-wide text-white sm:text-5xl lg:text-[3.35rem] lg:leading-[1.1]">
+          El Pulso de <span class="bg-gradient-to-r from-goldLight via-gold to-ember bg-clip-text text-transparent">Metin2</span> en un Solo Altar
+        </h1>
+
+        <p class="mt-4 max-w-2xl text-base leading-relaxed text-gray-300 sm:text-lg">
+          Servidores activos, próximas aperturas con calendario <code class="text-gold">.ics</code>, balance real PvM/PvP, sellos auditados y métricas de clics verificadas.
+        </p>
+
+        <div class="mt-7 flex flex-wrap gap-3">
+          <a href="#cartelera" class="rounded-xl bg-gradient-to-r from-gold to-goldLight px-6 py-3 text-sm font-extrabold uppercase tracking-wider text-obsidian shadow-[0_0_24px_rgba(212,175,55,0.28)] transition hover:brightness-110">
+            Entrar a la Cartelera
+          </a>
+          <a
+            href="https://discord.com/users/1356815044540895466"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="rounded-xl border border-gold/35 bg-black/60 px-6 py-3 text-sm font-semibold text-amber-100 transition hover:border-gold hover:text-gold"
+          >
+            Contacto Directo Discord
+          </a>
+        </div>
+      </div>
+
+      <!-- Jefe Metin2: Arrador 3D -->
+      <div id="bossStage" class="boss-stage flex items-center justify-center lg:col-span-5">
+        <div id="bossCard3D" class="boss-3d relative flex w-full max-w-[360px] flex-col items-center justify-center">
+          <div class="boss-aura"></div>
+          <img
+            id="arradorMedia"
+            src="https://atxnenqiervkabpylult.supabase.co/storage/v1/object/public/server-banners/Arrador.png"
+            alt="Arrador - Jefe Metin2"
+            loading="eager"
+            referrerpolicy="no-referrer"
+            class="boss-img"
+          />
+          <span class="relative z-10 -mt-2 rounded-full border border-ember/50 bg-obsidian/95 px-4 py-1 font-display text-[11px] font-bold tracking-widest text-goldLight shadow-[0_0_18px_rgba(255,90,31,0.28)]">
+            JEFE • ARRADOR
+          </span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Franja Destacada de Estado -->
+  <section class="border-b border-gold/20 bg-surface/80">
+    <div class="mx-auto grid max-w-7xl grid-cols-2 gap-3 px-4 py-4 sm:px-6 lg:grid-cols-4 lg:px-8">
+      <button onclick="setStatusFilter('online')" class="flex items-center justify-between rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-left transition hover:bg-emerald-500/20">
+        <div>
+          <span class="block text-[11px] font-bold uppercase tracking-wider text-emerald-300">🟢 Abiertos / Online</span>
+          <strong id="radar-online" class="font-display text-2xl font-black text-white">0</strong>
+        </div>
+        <span class="text-lg">⚔️</span>
+      </button>
+
+      <button onclick="setStatusFilter('upcoming')" class="flex items-center justify-between rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-left transition hover:bg-amber-500/20">
+        <div>
+          <span class="block text-[11px] font-bold uppercase tracking-wider text-amber-300">🟡 Próximas Aperturas</span>
+          <strong id="radar-upcoming" class="font-display text-2xl font-black text-white">0</strong>
+        </div>
+        <span class="text-lg">⏳</span>
+      </button>
+
+      <button onclick="toggleVerifiedQuick()" class="flex items-center justify-between rounded-xl border border-gold/35 bg-gold/10 px-4 py-3 text-left transition hover:bg-gold/20">
+        <div>
+          <span class="block text-[11px] font-bold uppercase tracking-wider text-goldLight">✓ Verificados</span>
+          <strong id="radar-verified" class="font-display text-2xl font-black text-white">0</strong>
+        </div>
+        <span class="text-lg">🛡️</span>
+      </button>
+
+      <button onclick="setStatusFilter('closed')" class="flex items-center justify-between rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-left transition hover:bg-rose-500/20">
+        <div>
+          <span class="block text-[11px] font-bold uppercase tracking-wider text-rose-300">🔴 Cerrados</span>
+          <strong id="radar-closed" class="font-display text-2xl font-black text-white">0</strong>
+        </div>
+        <span class="text-lg">🕯️</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- Zona de Pergaminos Metin2 -->
+  <main id="cartelera" class="catalog-realm mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+    <div class="catalog-dust"></div>
+    <div id="catalogSparksLayer" class="pointer-events-none absolute inset-0 overflow-hidden"></div>
+
+    <div class="relative z-10 mb-10 flex flex-col gap-4 rounded-2xl border border-gold/35 bg-gradient-to-r from-[#1d1712]/95 via-[#161920]/95 to-[#1d1712]/95 p-4 shadow-[0_12px_30px_rgba(0,0,0,0.45)] sm:p-6 lg:flex-row lg:items-center lg:justify-between">
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="mr-1 hidden items-center gap-1.5 font-display text-xs font-extrabold uppercase tracking-wider text-gold sm:inline-flex">
+          <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none"><path d="M12 2L15 10L12 22L9 10Z" fill="#F6DC83"/></svg>
+          Reinos:
+        </span>
+        <button onclick="setStatusFilter('all')" data-filter="all" class="filter-btn active rounded-lg bg-gold px-3.5 py-2 text-xs font-extrabold text-obsidian transition">Todos</button>
+        <button onclick="setStatusFilter('online')" data-filter="online" class="filter-btn rounded-lg border border-white/10 bg-obsidian/90 px-3.5 py-2 text-xs font-semibold text-gray-300 transition hover:border-emerald-500/40">🟢 Online</button>
+        <button onclick="setStatusFilter('upcoming')" data-filter="upcoming" class="filter-btn rounded-lg border border-white/10 bg-obsidian/90 px-3.5 py-2 text-xs font-semibold text-gray-300 transition hover:border-amber-500/40">🟡 Apertura</button>
+        <button onclick="setStatusFilter('beta')" data-filter="beta" class="filter-btn rounded-lg border border-white/10 bg-obsidian/90 px-3.5 py-2 text-xs font-semibold text-gray-300 transition hover:border-sky-500/40">🔵 Beta</button>
+        <button onclick="setStatusFilter('closed')" data-filter="closed" class="filter-btn rounded-lg border border-white/10 bg-obsidian/90 px-3.5 py-2 text-xs font-semibold text-gray-300 transition hover:border-rose-500/40">🔴 Cerrados</button>
+      </div>
+
+      <div class="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+        <select id="platformFilter" onchange="renderServers()" class="rounded-xl border border-gold/25 bg-obsidian/95 px-3.5 py-2.5 text-sm text-amber-50 focus:border-gold focus:outline-none">
+          <option value="all">Todas las plataformas</option>
+          <option value="crossplay">PC + Mobile</option>
+          <option value="pc">Solo PC</option>
+          <option value="mobile">Solo Mobile</option>
+        </select>
+
+        <select id="modalityFilter" onchange="renderServers()" class="rounded-xl border border-gold/25 bg-obsidian/95 px-3.5 py-2.5 text-sm text-amber-50 focus:border-gold focus:outline-none">
+          <option value="all">Todas las modalidades</option>
+          <option value="Oldschool">Oldschool</option>
+          <option value="Middleschool">Middleschool</option>
+          <option value="Newschool">Newschool</option>
+          <option value="PvP / Fun">PvP / Fun</option>
+        </select>
+
+        <select id="ratingFilter" onchange="renderServers()" class="rounded-xl border border-gold/25 bg-obsidian/95 px-3.5 py-2.5 text-sm text-amber-50 focus:border-gold focus:outline-none">
+          <option value="all">Cualquier calificación</option>
+          <option value="4">★ 4.0+ estrellas</option>
+          <option value="3">★ 3.0+ estrellas</option>
+        </select>
+
+        <label class="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-gold/30 bg-gold/10 px-3.5 py-2.5 text-xs font-bold text-goldLight">
+          <input type="checkbox" id="verifiedOnlyFilter" onchange="renderServers()" class="accent-gold" />
+          Solo Verificados
+        </label>
+
+        <input type="text" id="searchInput" oninput="renderServers()" placeholder="Buscar servidor o sistema..." class="rounded-xl border border-gold/25 bg-obsidian/95 px-4 py-2.5 text-sm text-white placeholder-gray-400 focus:border-gold focus:outline-none" />
+      </div>
+    </div>
+
+    <div id="serversGrid" class="relative z-10 grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
+      <div class="col-span-full py-16 text-center text-gray-400">Desenrollando pergaminos verificados...</div>
+    </div>
+  </main>
+
+  <!-- Modal Ficha Detallada + Reseñas -->
+  <div id="detailModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 p-4 backdrop-blur-sm">
+    <div class="relative max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-gold/35 bg-surface p-6 shadow-2xl sm:p-8">
+      <button onclick="closeDetailModal()" class="absolute right-5 top-5 z-10 rounded-lg border border-white/15 bg-obsidian/90 px-3 py-1.5 text-xs font-bold text-gray-200 hover:text-white">✕</button>
+      <div id="detailContent"></div>
+    </div>
+  </div>
+
+  <!-- Modal Reportar Ficha / Enlace -->
+  <div id="reportModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 p-4 backdrop-blur-sm">
+    <div class="relative w-full max-w-md rounded-2xl border border-rose-500/35 bg-surface p-6 shadow-2xl">
+      <button onclick="closeReportModal()" class="absolute right-4 top-4 rounded-lg border border-white/10 bg-obsidian px-3 py-1 text-xs text-gray-400 hover:text-white">✕</button>
+      <h3 class="font-display text-lg font-extrabold text-white">Reportar Servidor</h3>
+      <p id="reportServerLabel" class="mt-1 text-xs text-gray-400"></p>
+      <form onsubmit="handleReportSubmit(event)" class="mt-4 space-y-3">
+        <input type="hidden" id="report_server_id" />
+        <input type="text" id="report_hp" tabindex="-1" autocomplete="off" class="hidden" />
+        <div>
+          <label class="mb-1 block text-xs font-semibold text-gray-300">Motivo *</label>
+          <select required id="report_reason" class="w-full rounded-xl border border-white/10 bg-obsidian px-3 py-2.5 text-xs text-white focus:border-gold focus:outline-none">
+            <option value="broken_web">Web caída o enlace roto</option>
+            <option value="broken_discord">Invitación de Discord vencida</option>
+            <option value="server_closed">El servidor ya cerró</option>
+            <option value="fake_info">Fecha o datos engañosos</option>
+            <option value="suspicious_link">Enlace sospechoso</option>
+          </select>
+        </div>
+        <div>
+          <label class="mb-1 block text-xs font-semibold text-gray-300">Detalle corto (opcional)</label>
+          <textarea maxlength="300" rows="2" id="report_details" placeholder="Ej: Error 522 al cargar la web..." class="w-full rounded-xl border border-white/10 bg-obsidian px-3 py-2 text-xs text-white focus:border-gold focus:outline-none"></textarea>
+        </div>
+        <div id="reportFeedback" class="hidden rounded-lg p-2.5 text-xs font-semibold"></div>
+        <button type="submit" id="reportSubmitBtn" class="w-full rounded-xl bg-rose-500 py-2.5 text-xs font-extrabold uppercase text-white hover:bg-rose-400">Enviar Reporte</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Enviar Servidor -->
+  <div id="submitModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 p-4 backdrop-blur-sm">
+    <div class="relative max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-2xl border border-gold/35 bg-surface p-6 shadow-2xl sm:p-8">
+      <button onclick="closeSubmitModal()" class="absolute right-5 top-5 rounded-lg border border-white/10 bg-obsidian px-3 py-1.5 text-xs font-bold text-gray-400 hover:text-white">✕</button>
+      <h2 class="font-display text-2xl font-extrabold text-white">Enviar Ficha de Servidor</h2>
+      <p class="mt-1 text-xs text-gray-400">Sube el logo o banner como archivo, define plataforma, fecha de apertura y balance PvM/PvP.</p>
+      <form id="publicSubmitForm" onsubmit="handlePublicSubmit(event)" class="mt-6 space-y-4">
+        <input type="text" id="hp_website" name="hp_website" tabindex="-1" autocomplete="off" class="hidden" />
+        <div>
+          <label class="mb-1 block text-xs font-semibold text-gray-300">Logo o Banner del Servidor (PNG, JPG, WEBP, GIF • máx. 3 MB) *</label>
+          <input required id="f_banner_file" type="file" accept="image/png,image/jpeg,image/webp,image/gif" onchange="previewUpload('f_banner_file', 'f_banner_preview')" class="w-full rounded-xl border border-white/10 bg-obsidian px-3.5 py-2 text-xs text-gray-200 file:mr-3 file:rounded-lg file:border-0 file:bg-gold file:px-3 file:py-1.5 file:font-bold file:text-obsidian" />
+          <img id="f_banner_preview" alt="Vista previa" class="mt-2 hidden h-32 w-full rounded-xl border border-white/10 object-cover" />
+        </div>
+        <div class="grid gap-4 sm:grid-cols-3">
+          <div>
+            <label class="mb-1 block text-xs font-semibold text-gray-300">Nombre del Servidor *</label>
+            <input required maxlength="60" id="f_name" type="text" placeholder="Ej: Metin2 Imperium" class="w-full rounded-xl border border-white/10 bg-obsidian px-3.5 py-2.5 text-sm text-white focus:border-gold focus:outline-none" />
+          </div>
+          <div>
+            <label class="mb-1 block text-xs font-semibold text-gray-300">Modalidad *</label>
+            <select id="f_modality" class="w-full rounded-xl border border-white/10 bg-obsidian px-3.5 py-2.5 text-sm text-white focus:border-gold focus:outline-none">
+              <option value="Oldschool">Oldschool</option>
+              <option value="Middleschool">Middleschool</option>
+              <option value="Newschool">Newschool</option>
+              <option value="PvP / Fun">PvP / Fun</option>
+            </select>
+          </div>
+          <div>
+            <label class="mb-1 block text-xs font-semibold text-gray-300">Plataforma *</label>
+            <select required id="f_platform" class="w-full rounded-xl border border-white/10 bg-obsidian px-3.5 py-2.5 text-sm text-white focus:border-gold focus:outline-none">
+              <option value="crossplay">PC + Mobile</option>
+              <option value="pc">Solo PC</option>
+              <option value="mobile">Solo Mobile</option>
+            </select>
+          </div>
+        </div>
+        <div class="rounded-xl border border-gold/25 bg-obsidian/70 p-3.5">
+          <div class="mb-2 flex items-center justify-between">
+            <span class="text-xs font-bold text-gray-200">Enfoque del Servidor (% PvM y % PvP — debe sumar 100%) *</span>
+            <span id="focusRatioPreview" class="rounded bg-gold/15 px-2 py-0.5 text-[11px] font-extrabold text-gold">Completa ambos %</span>
+          </div>
+          <div class="grid gap-3 sm:grid-cols-2">
+            <div>
+              <label class="mb-1 block text-[11px] font-semibold text-gray-400">Porcentaje PvM (0 a 100) *</label>
+              <input required type="number" min="0" max="100" step="1" id="f_pvm_pct" placeholder="Ej: 60" oninput="syncPublicFocus('pvm')" class="w-full rounded-xl border border-white/10 bg-surface px-3.5 py-2 text-sm text-white focus:border-gold focus:outline-none" />
+            </div>
+            <div>
+              <label class="mb-1 block text-[11px] font-semibold text-gray-400">Porcentaje PvP (0 a 100) *</label>
+              <input required type="number" min="0" max="100" step="1" id="f_pvp_pct" placeholder="Ej: 40" oninput="syncPublicFocus('pvp')" class="w-full rounded-xl border border-white/10 bg-surface px-3.5 py-2 text-sm text-white focus:border-gold focus:outline-none" />
+            </div>
+          </div>
+        </div>
+        <div class="grid gap-4 sm:grid-cols-3">
+          <div>
+            <label class="mb-1 block text-xs font-semibold text-gray-300">Estado Actual *</label>
+            <select id="f_status" class="w-full rounded-xl border border-white/10 bg-obsidian px-3.5 py-2.5 text-sm text-white focus:border-gold focus:outline-none">
+              <option value="online">Online / Activo</option>
+              <option value="upcoming">Próxima Apertura</option>
+              <option value="beta">En Beta</option>
+            </select>
+          </div>
+          <div>
+            <label class="mb-1 block text-xs font-semibold text-gray-300">Nivel Máximo *</label>
+            <input required maxlength="25" id="f_max_level" type="text" placeholder="Ej: 105 / 120" class="w-full rounded-xl border border-white/10 bg-obsidian px-3.5 py-2.5 text-sm text-white focus:border-gold focus:outline-none" />
+          </div>
+          <div>
+            <label class="mb-1 block text-xs font-semibold text-gray-300">Rates *</label>
+            <input required maxlength="40" id="f_rates" type="text" placeholder="Ej: 150% EXP / Drop" class="w-full rounded-xl border border-white/10 bg-obsidian px-3.5 py-2.5 text-sm text-white focus:border-gold focus:outline-none" />
+          </div>
+        </div>
+        <div class="grid gap-4 sm:grid-cols-2">
+          <div>
+            <label class="mb-1 block text-xs font-semibold text-gray-300">Fecha de Apertura (Contador) *</label>
+            <input required id="f_launch_date" type="date" class="w-full rounded-xl border border-white/10 bg-obsidian px-3.5 py-2.5 text-sm text-white focus:border-gold focus:outline-none" />
+          </div>
+          <div>
+            <label class="mb-1 block text-xs font-semibold text-gray-300">Etiqueta / Horario (Opcional)</label>
+            <input maxlength="50" id="f_open_date" type="text" placeholder="Ej: 18:00 GMT-4" class="w-full rounded-xl border border-white/10 bg-obsidian px-3.5 py-2.5 text-sm text-white focus:border-gold focus:outline-none" />
+          </div>
+        </div>
+        <div>
+          <label class="mb-1 block text-xs font-semibold text-gray-300">3 Características Destacadas (separadas por coma) *</label>
+          <input required maxlength="220" id="f_highlights" type="text" placeholder="Ej: Sin Pay-to-Win, Alquimia Mítica, Torneo Gremios semanal" class="w-full rounded-xl border border-white/10 bg-obsidian px-3.5 py-2.5 text-sm text-white focus:border-gold focus:outline-none" />
+        </div>
+        <div class="grid gap-4 sm:grid-cols-2">
+          <div>
+            <label class="mb-1 block text-xs font-semibold text-gray-300">Web Oficial (https://) *</label>
+            <input required type="url" id="f_website" placeholder="https://tuservidor.com" class="w-full rounded-xl border border-white/10 bg-obsidian px-3.5 py-2.5 text-sm text-white focus:border-gold focus:outline-none" />
+          </div>
+          <div>
+            <label class="mb-1 block text-xs font-semibold text-gray-300">Discord Oficial (https://) *</label>
+            <input required type="url" id="f_discord" placeholder="https://discord.gg/..." class="w-full rounded-xl border border-white/10 bg-obsidian px-3.5 py-2.5 text-sm text-white focus:border-gold focus:outline-none" />
+          </div>
+        </div>
+        <div>
+          <label class="mb-1 block text-xs font-semibold text-gray-300">Streamers / Creadores Confirmados (Opcional)</label>
+          <input maxlength="120" id="f_streamers" type="text" placeholder="Ej: 6 creadores activos en Kick y TikTok" class="w-full rounded-xl border border-white/10 bg-obsidian px-3.5 py-2.5 text-sm text-white focus:border-gold focus:outline-none" />
+        </div>
+        <div id="submitFeedback" class="hidden rounded-xl p-3 text-xs font-semibold"></div>
+        <button type="submit" id="submitBtn" class="w-full rounded-xl bg-gold py-3 text-sm font-extrabold uppercase tracking-wider text-obsidian transition hover:bg-goldLight">Subir Banner y Enviar a Revisión</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Footer Público -->
+  <footer class="mt-16 border-t border-gold/20 bg-surface/70 py-10">
+    <div class="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 px-4 text-center sm:flex-row sm:text-left sm:px-6 lg:px-8">
+      <div class="flex items-center gap-3">
+        <img src="https://i.ibb.co/nqkJnQgP/LOGO-JPG-FOTO-SOLA.jpg" alt="Gelito Digital" referrerpolicy="no-referrer" class="h-9 w-auto rounded-md object-contain" />
+        <span class="text-xs text-gray-400">
+          © 2026 <strong class="text-white">Gelito Digital</strong> • Creator Marketing & Cartelera Metin2.
+        </span>
+      </div>
+      <div class="flex gap-5 text-xs font-semibold text-gray-400">
+        <a href="https://www.facebook.com/share/g/1EPA6rkdrt/" target="_blank" rel="noopener noreferrer" class="hover:text-gold">Grupo Facebook</a>
+        <a href="https://discord.com/users/1356815044540895466" target="_blank" rel="noopener noreferrer" class="hover:text-gold">Discord</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    const SUPABASE_URL = 'https://atxnenqiervkabpylult.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_q0q30aHU8lFot7CQ9AZUCw_h7n3BTDg';
+    const BUCKET_NAME = 'server-banners';
+    const FALLBACK_BANNER = 'https://i.ibb.co/HDtRhx2m/Escritorio-gaming-con-logo-Gelito-Digital.png';
+    const ARRADOR_MEDIA_URL = 'https://atxnenqiervkabpylult.supabase.co/storage/v1/object/public/server-banners/Arrador.png';
+    const ALLOWED_TYPES = ['image/png', 'image/jpeg', 'image/webp', 'image/gif'];
+    const MAX_BYTES = 3 * 1024 * 1024;
+
+    const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    let allServers = [];
+    let reviewsByServer = {};
+    let currentStatusFilter = 'all';
+    let activeDetailServerId = null;
+
+    // Configurar Arrador 3D con fallback seguro
+    (function initArradorMedia() {
+      const img = document.getElementById('arradorMedia');
+      if (!img) return;
+      img.src = ARRADOR_MEDIA_URL;
+      img.onerror = () => {
+        img.onerror = null;
+        img.src = FALLBACK_BANNER;
+      };
+    })();
+
+    // Tilt 3D al pasar el cursor sobre Arrador
+    (function initBossTilt() {
+      const stage = document.getElementById('bossStage');
+      const card = document.getElementById('bossCard3D');
+      if (!stage || !card) return;
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+      stage.addEventListener('mousemove', (e) => {
+        const rect = stage.getBoundingClientRect();
+        const nx = (e.clientX - rect.left) / rect.width - 0.5;
+        const ny = (e.clientY - rect.top) / rect.height - 0.5;
+        card.style.transform = `rotateY(${(nx * 24).toFixed(1)}deg) rotateX(${(-ny * 18).toFixed(1)}deg) translateZ(18px)`;
+      });
+
+      stage.addEventListener('mouseleave', () => {
+        card.style.transform = '';
+      });
+    })();
+
+    // Brasas del Hero
+    (function initEmbers() {
+      const layer = document.getElementById('embersLayer');
+      if (!layer) return;
+      for (let i = 0; i < 26; i++) {
+        const el = document.createElement('span');
+        const size = (Math.random() * 4 + 2).toFixed(1);
+        const isGold = i % 3 === 0;
+        el.className = 'ember';
+        el.style.width = `${size}px`;
+        el.style.height = `${size}px`;
+        el.style.left = `${(Math.random() * 100).toFixed(1)}%`;
+        el.style.background = isGold ? '#F6DC83' : '#FF5A1F';
+        el.style.boxShadow = isGold ? '0 0 8px #D4AF37' : '0 0 10px #FF5A1F';
+        el.style.animationDuration = `${(Math.random() * 6 + 6).toFixed(1)}s`;
+        el.style.animationDelay = `${(Math.random() * 6).toFixed(1)}s`;
+        el.style.setProperty('--drift', `${((Math.random() - 0.5) * 90).toFixed(0)}px`);
+        layer.appendChild(el);
+      }
+    })();
+
+    // Polvo dorado y brasas flotantes en la cartelera
+    (function initCatalogSparks() {
+      const layer = document.getElementById('catalogSparksLayer');
+      if (!layer) return;
+      for (let i = 0; i < 24; i++) {
+        const sp = document.createElement('span');
+        const size = (Math.random() * 3.5 + 1.5).toFixed(1);
+        const isEmber = i % 4 === 0;
+        sp.className = 'dust-spark';
+        sp.style.width = `${size}px`;
+        sp.style.height = `${size}px`;
+        sp.style.left = `${(Math.random() * 100).toFixed(1)}%`;
+        sp.style.top = `${(Math.random() * 100).toFixed(1)}%`;
+        sp.style.background = isEmber ? '#FF6B2B' : '#F6DC83';
+        sp.style.boxShadow = isEmber ? '0 0 8px #FF5A1F' : '0 0 7px #D4AF37';
+        sp.style.animationDuration = `${(Math.random() * 5 + 4).toFixed(1)}s`;
+        sp.style.animationDelay = `${(Math.random() * 4).toFixed(1)}s`;
+        sp.style.setProperty('--dx', `${((Math.random() - 0.5) * 44).toFixed(0)}px`);
+        sp.style.setProperty('--dy', `${((Math.random() - 0.5) * 44).toFixed(0)}px`);
+        layer.appendChild(sp);
+      }
+    })();
+
+    function escapeHTML(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#039;');
+    }
+
+    function isSafeHttpsUrl(url) {
+      try {
+        const parsed = new URL(url);
+        const blocked = ['bit.ly', 'tinyurl.com', 'cutt.ly', 'shorturl.at', 'grabify.link', 'iplogger.org'];
+        if (parsed.protocol !== 'https:') return false;
+        if (blocked.some(domain => parsed.hostname.includes(domain))) return false;
+        return true;
+      } catch { return false; }
+    }
+
+    function trackClick(serverId, target) {
+      const key = `clk_${serverId}_${target}`;
+      if (sessionStorage.getItem(key)) return;
+      sessionStorage.setItem(key, '1');
+      db.rpc('increment_server_click', { p_server_id: serverId, p_target: target }).then(() => {});
+    }
+
+    function getRatingStats(serverId) {
+      const list = reviewsByServer[serverId] || [];
+      if (!list.length) return { avg: 0, count: 0, label: 'Sin reseñas' };
+      const sum = list.reduce((acc, r) => acc + Number(r.rating || 0), 0);
+      const avg = sum / list.length;
+      return { avg, count: list.length, label: `★ ${avg.toFixed(1)} (${list.length})` };
+    }
+
+    function formatVerifiedBadge(srv) {
+      if (!srv.is_verified) return '';
+      return `<span class="rounded-md border border-gold/60 bg-obsidian/90 px-2 py-0.5 text-[11px] font-extrabold text-goldLight shadow-[0_0_10px_rgba(212,175,55,0.28)]">✓ Verificado</span>`;
+    }
+
+    function buildReminderText(srv) {
+      const fecha = srv.launch_date || srv.open_date || 'pronto';
+      return `Apertura ${srv.name} (${fecha}) - Web: ${srv.website_url} | Discord: ${srv.discord_url}`;
+    }
+
+    function downloadCalendarInvite(id) {
+      const srv = allServers.find(s => s.id === id);
+      if (!srv) return;
+      const rawDate = (srv.launch_date || '').replace(/-/g, '');
+      const dtStart = /^\d{8}$/.test(rawDate) ? rawDate : '20261220';
+      const summary = String(srv.name).replace(/[,;]/g, ' ');
+      const desc = buildReminderText(srv).replace(/\n/g, ' ');
+      const ics = [
+        'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Gelito Digital//Cartelera Metin2//ES',
+        'BEGIN:VEVENT', `UID:${srv.id}@gelitodigital.cartelera`, `DTSTART;VALUE=DATE:${dtStart}`,
+        `SUMMARY:Apertura ${summary}`, `DESCRIPTION:${desc}`, 'END:VEVENT', 'END:VCALENDAR'
+      ].join('\r\n');
+      const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${summary.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-apertura.ics`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    async function copyReminder(id, btnEl) {
+      const srv = allServers.find(s => s.id === id);
+      if (!srv) return;
+      try {
+        await navigator.clipboard.writeText(buildReminderText(srv));
+        const prev = btnEl.textContent;
+        btnEl.textContent = '✓ Copiado';
+        setTimeout(() => { btnEl.textContent = prev; }, 1800);
+      } catch { alert(buildReminderText(srv)); }
+    }
+
+    const PLATFORM_META = {
+      crossplay: { label: 'PC + Mobile', classes: 'border-emerald-500/40 bg-obsidian/90 text-emerald-300' },
+      pc: { label: 'Solo PC', classes: 'border-sky-500/40 bg-obsidian/90 text-sky-300' },
+      mobile: { label: 'Solo Mobile', classes: 'border-purple-500/40 bg-obsidian/90 text-purple-300' }
+    };
+
+    function formatPlatformBadge(platform) {
+      const meta = PLATFORM_META[platform] || PLATFORM_META.pc;
+      return `<span class="rounded-md border px-2 py-0.5 text-[11px] font-bold ${meta.classes}">${meta.label}</span>`;
+    }
+
+    function getAgeInfo(srv) {
+      if (!srv.launch_date) return { label: escapeHTML(srv.open_date || 'Fecha por confirmar'), classes: 'text-amber-100/70' };
+      const [y, m, d] = String(srv.launch_date).split('-').map(Number);
+      const launchMs = Date.UTC(y, (m || 1) - 1, d || 1);
+      const now = new Date();
+      const todayMs = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
+      const diffDays = Math.floor((todayMs - launchMs) / 86400000);
+      if (srv.status === 'closed') {
+        const dias = Math.max(0, diffDays);
+        return { label: `Cerrado (duró ${dias} ${dias === 1 ? 'día' : 'días'})`, classes: 'text-rose-300' };
+      }
+      if (diffDays < 0) {
+        const faltan = Math.abs(diffDays);
+        return { label: `Abre en ${faltan} ${faltan === 1 ? 'día' : 'días'}`, classes: 'text-amber-300 font-semibold' };
+      }
+      if (diffDays === 0) return { label: '¡Abrió hoy!', classes: 'text-emerald-300 font-semibold' };
+      return { label: `Activo hace ${diffDays} ${diffDays === 1 ? 'día' : 'días'}`, classes: 'text-emerald-300 font-semibold' };
+    }
+
+    function syncPublicFocus(changed) {
+      const pvmEl = document.getElementById('f_pvm_pct');
+      const pvpEl = document.getElementById('f_pvp_pct');
+      const previewEl = document.getElementById('focusRatioPreview');
+      const sourceEl = changed === 'pvm' ? pvmEl : pvpEl;
+      const targetEl = changed === 'pvm' ? pvpEl : pvmEl;
+      if (sourceEl.value === '') { previewEl.textContent = 'Completa ambos %'; return; }
+      const val = Math.max(0, Math.min(100, parseInt(sourceEl.value, 10)));
+      sourceEl.value = val;
+      const other = 100 - val;
+      targetEl.value = other;
+      const pvm = changed === 'pvm' ? val : other;
+      const pvp = changed === 'pvm' ? other : val;
+      previewEl.textContent = `${pvm}% PVM · ${pvp}% PVP`;
+    }
+
+    function formatFocusBadge(srv) {
+      const hasPvm = srv.pvm_pct !== null && srv.pvm_pct !== undefined && !Number.isNaN(Number(srv.pvm_pct));
+      const hasPvp = srv.pvp_pct !== null && srv.pvp_pct !== undefined && !Number.isNaN(Number(srv.pvp_pct));
+      if (!hasPvm || !hasPvp) return '';
+      return `<span class="rounded-md border border-gold/45 bg-gold/15 px-2.5 py-0.5 text-[11px] font-extrabold tracking-wide text-goldLight whitespace-nowrap">${Number(srv.pvm_pct)}% PVM · ${Number(srv.pvp_pct)}% PVP</span>`;
+    }
+
+    function previewUpload(inputId, previewId) {
+      const file = document.getElementById(inputId)?.files?.[0];
+      const img = document.getElementById(previewId);
+      if (!file || !img) return;
+      if (!ALLOWED_TYPES.includes(file.type)) { img.classList.add('hidden'); return; }
+      img.src = URL.createObjectURL(file);
+      img.classList.remove('hidden');
+    }
+
+    const STATUS_BADGES = {
+      online: { label: 'ONLINE', classes: 'bg-emerald-950/90 text-emerald-300 border-emerald-400/40', dot: 'bg-emerald-400' },
+      upcoming: { label: 'PRÓXIMA APERTURA', classes: 'bg-amber-950/90 text-amber-300 border-amber-400/40', dot: 'bg-amber-400' },
+      beta: { label: 'EN BETA', classes: 'bg-sky-950/90 text-sky-300 border-sky-400/40', dot: 'bg-sky-400' },
+      closed: { label: 'CERRADO', classes: 'bg-rose-950/90 text-rose-300 border-rose-400/40', dot: 'bg-rose-500' }
+    };
+
+    function updateRadarCounts() {
+      document.getElementById('radar-online').textContent = allServers.filter(s => s.status === 'online').length;
+      document.getElementById('radar-upcoming').textContent = allServers.filter(s => s.status === 'upcoming').length;
+      document.getElementById('radar-verified').textContent = allServers.filter(s => s.is_verified).length;
+      document.getElementById('radar-closed').textContent = allServers.filter(s => s.status === 'closed').length;
+    }
+
+    function toggleVerifiedQuick() {
+      const cb = document.getElementById('verifiedOnlyFilter');
+      cb.checked = !cb.checked;
+      renderServers();
+      document.getElementById('cartelera').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    async function loadApprovedServersAndReviews() {
+      const [srvRes, revRes] = await Promise.all([
+        db.from('servers').select('*').eq('moderation_status', 'approved').order('created_at', { ascending: false }),
+        db.from('server_reviews').select('*').eq('moderation_status', 'approved').order('created_at', { ascending: false })
+      ]);
+
+      if (srvRes.error) {
+        document.getElementById('serversGrid').innerHTML =
+          '<div class="col-span-full rounded-xl border border-rose-500/30 bg-rose-500/10 p-6 text-center text-sm text-rose-300">Error al conectar con la cartelera. Intenta recargar la página.</div>';
+        return;
+      }
+
+      reviewsByServer = {};
+      if (!revRes.error && Array.isArray(revRes.data)) {
+        for (const r of revRes.data) {
+          if (!reviewsByServer[r.server_id]) reviewsByServer[r.server_id] = [];
+          reviewsByServer[r.server_id].push(r);
+        }
+      }
+
+      allServers = srvRes.data || [];
+      updateRadarCounts();
+      renderServers();
+      if (activeDetailServerId) renderDetailContent(activeDetailServerId);
+    }
+
+    function setStatusFilter(status) {
+      currentStatusFilter = status;
+      document.querySelectorAll('.filter-btn').forEach(btn => {
+        btn.className = btn.dataset.filter === status
+          ? 'filter-btn active rounded-lg bg-gold px-3.5 py-2 text-xs font-extrabold text-obsidian transition'
+          : 'filter-btn rounded-lg border border-white/10 bg-obsidian/90 px-3.5 py-2 text-xs font-semibold text-gray-300 transition hover:border-gold/40';
+      });
+      renderServers();
+    }
+
+    function renderServers() {
+      const grid = document.getElementById('serversGrid');
+      const platform = document.getElementById('platformFilter').value;
+      const modality = document.getElementById('modalityFilter').value;
+      const minRating = document.getElementById('ratingFilter').value;
+      const verifiedOnly = document.getElementById('verifiedOnlyFilter').checked;
+      const query = document.getElementById('searchInput').value.toLowerCase().trim();
+
+      const filtered = allServers.filter(srv => {
+        const matchStatus = currentStatusFilter === 'all' || srv.status === currentStatusFilter;
+        const matchPlatform = platform === 'all' || (srv.platform || 'pc') === platform;
+        const matchModality = modality === 'all' || srv.modality === modality;
+        const matchVerified = !verifiedOnly || Boolean(srv.is_verified);
+        const stats = getRatingStats(srv.id);
+        const matchRating = minRating === 'all' || (stats.count > 0 && stats.avg >= Number(minRating));
+        const ratioText = srv.pvm_pct != null ? `${srv.pvm_pct}% pvm ${srv.pvp_pct}% pvp` : '';
+        const textBlob = `${srv.name} ${srv.modality} ${srv.platform || ''} ${ratioText} ${(srv.highlights || []).join(' ')}`.toLowerCase();
+        return matchStatus && matchPlatform && matchModality && matchVerified && matchRating && (!query || textBlob.includes(query));
+      });
+
+      if (!filtered.length) {
+        grid.innerHTML = '<div class="col-span-full rounded-2xl border border-gold/25 bg-surface p-12 text-center text-sm text-gray-300">No hay pergaminos que coincidan con esos filtros todavía.</div>';
+        return;
+      }
+
+      grid.innerHTML = filtered.map(srv => {
+        const badge = STATUS_BADGES[srv.status] || STATUS_BADGES.online;
+        const isClosed = srv.status === 'closed';
+        const highlights = (srv.highlights || []).slice(0, 3);
+        const bannerSrc = srv.banner_url && isSafeHttpsUrl(srv.banner_url) ? srv.banner_url : FALLBACK_BANNER;
+        const age = getAgeInfo(srv);
+        const stats = getRatingStats(srv.id);
+
+        return `
+          <article class="scroll-card flex flex-col justify-between overflow-hidden ${isClosed ? 'opacity-75' : ''}">
+            <div>
+              <div class="relative h-44 w-full overflow-hidden border-b border-gold/30 bg-obsidian">
+                <img src="${escapeHTML(bannerSrc)}" alt="Banner de ${escapeHTML(srv.name)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='${FALLBACK_BANNER}';" class="h-full w-full object-cover ${isClosed ? 'grayscale' : ''}" />
+                <div class="absolute inset-0 bg-gradient-to-t from-[#1d1712] via-transparent to-black/45"></div>
+                <div class="absolute left-3 right-3 top-3 flex items-start justify-between gap-2">
+                  <div class="flex flex-wrap gap-1.5">
+                    <span class="rounded-md border border-gold/50 bg-obsidian/90 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-gold">${escapeHTML(srv.modality)}</span>
+                    ${formatPlatformBadge(srv.platform)}
+                    ${formatVerifiedBadge(srv)}
+                  </div>
+                  <span class="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-bold backdrop-blur-sm ${badge.classes}">
+                    <span class="h-1.5 w-1.5 rounded-full ${badge.dot}"></span>${badge.label}
+                  </span>
+                </div>
+              </div>
+
+              <div class="p-6 pb-0">
+                <div class="flex items-start justify-between gap-2">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <div class="orb-3d flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-gold/50 bg-gradient-to-br from-ember/40 to-gold/20">
+                      <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none">
+                        <path d="M12 2L14.5 11L12 21L9.5 11Z" fill="#F6DC83"/>
+                        <circle cx="12" cy="12" r="2.2" fill="#FF5A1F"/>
+                      </svg>
+                    </div>
+                    <h3 class="font-display text-xl font-black text-amber-50 ${isClosed ? 'line-through decoration-rose-500/70' : ''}">${escapeHTML(srv.name)}</h3>
+                    ${formatFocusBadge(srv)}
+                  </div>
+                  <span class="rounded-md border border-gold/30 bg-obsidian/90 px-2 py-0.5 text-[11px] font-bold ${stats.count ? 'text-goldLight' : 'text-gray-400'}">${stats.label}</span>
+                </div>
+
+                <p class="mt-2 text-xs ${age.classes}">⏱ ${age.label}${srv.open_date ? ` • ${escapeHTML(srv.open_date)}` : ''}</p>
+
+                <div class="scroll-inner-box mt-4 grid grid-cols-2 gap-2 rounded-xl p-3 text-xs">
+                  <div><span class="block text-[10px] uppercase tracking-wider text-amber-200/60">Nivel Máx</span><strong class="text-amber-50">${escapeHTML(srv.max_level)}</strong></div>
+                  <div><span class="block text-[10px] uppercase tracking-wider text-amber-200/60">Rates</span><strong class="text-amber-50">${escapeHTML(srv.rates)}</strong></div>
+                </div>
+
+                <ul class="mt-4 space-y-1.5 text-xs text-amber-50/90">
+                  ${highlights.map(h => `<li class="flex items-start gap-2"><span class="text-goldLight">✦</span><span>${escapeHTML(h)}</span></li>`).join('')}
+                </ul>
+              </div>
+            </div>
+
+            <div class="mx-6 mb-7 mt-6 flex items-center gap-2 border-t border-gold/25 pt-4">
+              <button onclick="openDetailModal('${srv.id}')" class="flex-1 rounded-xl bg-gradient-to-r from-gold to-goldLight px-3 py-2.5 text-xs font-extrabold uppercase tracking-wide text-obsidian shadow-[0_0_16px_rgba(212,175,55,0.22)] transition hover:brightness-110">Ficha y Reseñas</button>
+              ${!isClosed ? `
+                <a href="${escapeHTML(srv.website_url)}" target="_blank" rel="noopener noreferrer" onclick="trackClick('${srv.id}', 'web')" class="rounded-xl border border-gold/35 bg-obsidian/90 px-3 py-2.5 text-xs font-semibold text-amber-100 hover:border-gold">Web</a>
+                <a href="${escapeHTML(srv.discord_url)}" target="_blank" rel="noopener noreferrer" onclick="trackClick('${srv.id}', 'discord')" class="rounded-xl border border-indigo-400/40 bg-indigo-950/70 px-3 py-2.5 text-xs font-semibold text-indigo-200 hover:bg-indigo-900/80">Discord</a>
+              ` : ''}
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function renderDetailContent(id) {
+      const srv = allServers.find(s => s.id === id);
+      if (!srv) return;
+      const badge = STATUS_BADGES[srv.status] || STATUS_BADGES.online;
+      const bannerSrc = srv.banner_url && isSafeHttpsUrl(srv.banner_url) ? srv.banner_url : FALLBACK_BANNER;
+      const age = getAgeInfo(srv);
+      const reviews = reviewsByServer[srv.id] || [];
+      const stats = getRatingStats(srv.id);
+      const canRemind = srv.status === 'upcoming' || srv.status === 'beta';
+
+      document.getElementById('detailContent').innerHTML = `
+        <img src="${escapeHTML(bannerSrc)}" alt="Banner de ${escapeHTML(srv.name)}" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='${FALLBACK_BANNER}';" class="mb-5 h-48 w-full rounded-xl border border-gold/30 object-cover" />
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="rounded-md border border-gold/30 bg-gold/10 px-2.5 py-1 text-xs font-bold text-gold">${escapeHTML(srv.modality)}</span>
+          ${formatPlatformBadge(srv.platform)}
+          ${formatVerifiedBadge(srv)}
+          <span class="rounded-full border px-3 py-1 text-xs font-bold ${badge.classes}">${badge.label}</span>
+          ${formatFocusBadge(srv)}
+          <span class="rounded-full border border-white/15 bg-obsidian px-3 py-1 text-xs font-bold text-gold">${stats.label}</span>
+        </div>
+        <h2 class="mt-4 font-display text-2xl font-black text-white sm:text-3xl">${escapeHTML(srv.name)}</h2>
+        <p class="mt-1 text-sm ${age.classes}">⏱ ${age.label}${srv.launch_date ? ` (Apertura: ${escapeHTML(srv.launch_date)})` : ''}</p>
+
+        ${canRemind ? `
+          <div class="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-500/30 bg-amber-500/10 p-3.5 text-xs">
+            <span class="font-semibold text-amber-200">🔔 Guarda un recordatorio para la apertura:</span>
+            <div class="flex gap-2">
+              <button onclick="downloadCalendarInvite('${srv.id}')" class="rounded-lg bg-amber-400 px-3 py-1.5 font-extrabold text-obsidian hover:bg-amber-300">+ Calendario (.ics)</button>
+              <button onclick="copyReminder('${srv.id}', this)" class="rounded-lg border border-amber-300/40 bg-obsidian/70 px-3 py-1.5 font-bold text-amber-200 hover:bg-obsidian">Copiar aviso</button>
+            </div>
+          </div>
+        ` : ''}
+
+        <div class="mt-6 grid grid-cols-2 gap-3 rounded-xl border border-white/10 bg-obsidian p-4 text-sm">
+          <div><span class="block text-xs text-gray-500">Nivel Máximo</span><strong class="text-white">${escapeHTML(srv.max_level)}</strong></div>
+          <div><span class="block text-xs text-gray-500">Rates Oficiales</span><strong class="text-white">${escapeHTML(srv.rates)}</strong></div>
+        </div>
+
+        <div class="mt-6">
+          <h4 class="text-xs font-bold uppercase tracking-wider text-gold">Sistemas y Puntos Clave</h4>
+          <ul class="mt-3 space-y-2 text-sm text-gray-200">
+            ${(srv.highlights || []).map(h => `<li class="flex items-start gap-2"><span class="text-gold">✦</span><span>${escapeHTML(h)}</span></li>`).join('')}
+          </ul>
+        </div>
+
+        ${srv.streamers_info ? `<div class="mt-5 rounded-xl border border-white/10 bg-obsidian/80 p-3.5 text-xs text-gray-300"><strong class="text-gold">🎥 Cobertura & Streamers:</strong> ${escapeHTML(srv.streamers_info)}</div>` : ''}
+
+        <div class="mt-7 flex flex-wrap gap-3">
+          ${srv.status !== 'closed' ? `
+            <a href="${escapeHTML(srv.website_url)}" target="_blank" rel="noopener noreferrer" onclick="trackClick('${srv.id}', 'web')" class="flex-1 rounded-xl bg-gold px-4 py-3 text-center text-xs font-extrabold uppercase text-obsidian hover:bg-goldLight">Ir a Web Oficial</a>
+            <a href="${escapeHTML(srv.discord_url)}" target="_blank" rel="noopener noreferrer" onclick="trackClick('${srv.id}', 'discord')" class="flex-1 rounded-xl border border-indigo-400/40 bg-indigo-500/15 px-4 py-3 text-center text-xs font-extrabold uppercase text-indigo-200 hover:bg-indigo-500/25">Unirse al Discord</a>
+          ` : `<div class="flex-1 rounded-xl border border-rose-500/30 bg-rose-500/10 p-3 text-center text-xs font-bold text-rose-300">Este proyecto figura como CERRADO en la cartelera oficial.</div>`}
+          <button onclick="openReportModal('${srv.id}', '${escapeHTML(srv.name)}')" class="rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-xs font-semibold text-rose-300 hover:bg-rose-500/20">Reportar</button>
+        </div>
+
+        <div class="mt-8 border-t border-white/10 pt-6">
+          <h3 class="font-display text-lg font-extrabold text-white">Reseñas de la Comunidad</h3>
+          <p class="mt-0.5 text-xs text-gray-400">Las opiniones pasan por revisión antes de publicarse.</p>
+          <form onsubmit="handleReviewSubmit(event, '${srv.id}')" class="mt-4 space-y-3 rounded-xl border border-white/10 bg-obsidian/80 p-4">
+            <input type="text" id="rev_hp" tabindex="-1" autocomplete="off" class="hidden" />
+            <div class="grid gap-3 sm:grid-cols-2">
+              <div>
+                <label class="mb-1 block text-[11px] font-semibold text-gray-400">Tu Nick / Apodo *</label>
+                <input required minlength="2" maxlength="32" id="rev_nick" type="text" placeholder="Ej: Surita99" class="w-full rounded-lg border border-white/10 bg-surface px-3 py-2 text-xs text-white focus:border-gold focus:outline-none" />
+              </div>
+              <div>
+                <label class="mb-1 block text-[11px] font-semibold text-gray-400">Calificación *</label>
+                <select required id="rev_rating" class="w-full rounded-lg border border-white/10 bg-surface px-3 py-2 text-xs text-white focus:border-gold focus:outline-none">
+                  <option value="5">★★★★★ (5/5 - Excelente)</option>
+                  <option value="4">★★★★☆ (4/5 - Muy bueno)</option>
+                  <option value="3">★★★☆☆ (3/5 - Regular)</option>
+                  <option value="2">★★☆☆☆ (2/5 - Flojo)</option>
+                  <option value="1">★☆☆☆☆ (1/5 - Malo)</option>
+                </select>
+              </div>
+            </div>
+            <div>
+              <label class="mb-1 block text-[11px] font-semibold text-gray-400">Tu opinión (8 a 500 caracteres) *</label>
+              <textarea required minlength="8" maxlength="500" rows="2" id="rev_comment" placeholder="Comenta economía, estabilidad, PvM/PvP o staff..." class="w-full rounded-lg border border-white/10 bg-surface px-3 py-2 text-xs text-white focus:border-gold focus:outline-none"></textarea>
+            </div>
+            <div id="revFeedback" class="hidden rounded-lg p-2.5 text-xs font-semibold"></div>
+            <button type="submit" id="revSubmitBtn" class="rounded-lg bg-gold px-4 py-2 text-xs font-extrabold uppercase text-obsidian hover:bg-goldLight">Enviar Reseña a Revisión</button>
+          </form>
+          <div class="mt-4 space-y-2.5">
+            ${reviews.length ? reviews.map(r => `
+              <div class="rounded-xl border border-white/10 bg-obsidian p-3.5">
+                <div class="flex items-center justify-between gap-2">
+                  <strong class="text-xs font-bold text-white">${escapeHTML(r.author_nickname)}</strong>
+                  <span class="text-xs font-extrabold text-gold">${'★'.repeat(Number(r.rating))}${'☆'.repeat(5 - Number(r.rating))}</span>
+                </div>
+                <p class="mt-1.5 text-xs leading-relaxed text-gray-300">${escapeHTML(r.comment)}</p>
+              </div>
+            `).join('') : `<p class="rounded-xl border border-white/10 bg-obsidian/50 p-4 text-center text-xs text-gray-500">Aún no hay reseñas aprobadas para este servidor.</p>`}
+          </div>
+        </div>
+      `;
+    }
+
+    function openDetailModal(id) { activeDetailServerId = id; renderDetailContent(id); document.getElementById('detailModal').classList.remove('hidden'); document.getElementById('detailModal').classList.add('flex'); }
+    function closeDetailModal() { activeDetailServerId = null; document.getElementById('detailModal').classList.add('hidden'); document.getElementById('detailModal').classList.remove('flex'); }
+    function openReportModal(serverId, serverName) { document.getElementById('report_server_id').value = serverId; document.getElementById('reportServerLabel').textContent = `Servidor: ${serverName}`; document.getElementById('report_details').value = ''; document.getElementById('reportFeedback').classList.add('hidden'); document.getElementById('reportModal').classList.remove('hidden'); document.getElementById('reportModal').classList.add('flex'); }
+    function closeReportModal() { document.getElementById('reportModal').classList.add('hidden'); document.getElementById('reportModal').classList.remove('flex'); }
+
+    async function handleReportSubmit(e) {
+      e.preventDefault();
+      if (document.getElementById('report_hp')?.value) return;
+      const btn = document.getElementById('reportSubmitBtn');
+      const feedback = document.getElementById('reportFeedback');
+      btn.disabled = true; btn.textContent = 'Enviando...';
+      const { error } = await db.from('server_reports').insert([{
+        server_id: document.getElementById('report_server_id').value,
+        reason: document.getElementById('report_reason').value,
+        details: document.getElementById('report_details').value.trim() || null,
+        status: 'open'
+      }]);
+      btn.disabled = false; btn.textContent = 'Enviar Reporte';
+      feedback.textContent = error ? 'No se pudo enviar el reporte.' : 'Reporte enviado. Lo revisaremos en la consola.';
+      feedback.className = `rounded-lg border p-2.5 text-xs font-semibold ${error ? 'border-rose-500/40 bg-rose-500/10 text-rose-300' : 'border-emerald-500/40 bg-emerald-500/10 text-emerald-300'}`;
+      feedback.classList.remove('hidden');
+    }
+
+    async function handleReviewSubmit(e, serverId) {
+      e.preventDefault();
+      if (document.getElementById('rev_hp')?.value) return;
+      const feedback = document.getElementById('revFeedback');
+      const btn = document.getElementById('revSubmitBtn');
+      const storageKey = `reviewed_${serverId}`;
+      if (localStorage.getItem(storageKey)) {
+        feedback.textContent = 'Ya enviaste una reseña para este servidor desde este navegador.';
+        feedback.className = 'rounded-lg border border-amber-500/40 bg-amber-500/10 p-2.5 text-xs font-semibold text-amber-300';
+        feedback.classList.remove('hidden'); return;
+      }
+      btn.disabled = true; btn.textContent = 'Enviando...';
+      const { error } = await db.from('server_reviews').insert([{
+        server_id: serverId,
+        author_nickname: document.getElementById('rev_nick').value.trim(),
+        rating: parseInt(document.getElementById('rev_rating').value, 10),
+        comment: document.getElementById('rev_comment').value.trim(),
+        moderation_status: 'pending'
+      }]);
+      btn.disabled = false; btn.textContent = 'Enviar Reseña a Revisión';
+      if (!error) {
+        localStorage.setItem(storageKey, '1');
+        document.getElementById('rev_nick').value = '';
+        document.getElementById('rev_comment').value = '';
+      }
+      feedback.textContent = error ? 'No se pudo enviar la reseña.' : '¡Reseña enviada! Aparecerá cuando sea aprobada.';
+      feedback.className = `rounded-lg border p-2.5 text-xs font-semibold ${error ? 'border-rose-500/40 bg-rose-500/10 text-rose-300' : 'border-emerald-500/40 bg-emerald-500/10 text-emerald-300'}`;
+      feedback.classList.remove('hidden');
+    }
+
+    function openSubmitModal() { document.getElementById('submitFeedback').classList.add('hidden'); document.getElementById('submitModal').classList.remove('hidden'); document.getElementById('submitModal').classList.add('flex'); }
+    function closeSubmitModal() { document.getElementById('submitModal').classList.add('hidden'); document.getElementById('submitModal').classList.remove('flex'); }
+
+    async function handlePublicSubmit(e) {
+      e.preventDefault();
+      const feedback = document.getElementById('submitFeedback');
+      const btn = document.getElementById('submitBtn');
+      const showError = (msg) => { feedback.textContent = msg; feedback.className = 'rounded-xl border border-rose-500/40 bg-rose-500/10 p-3 text-xs font-semibold text-rose-300'; feedback.classList.remove('hidden'); };
+      if (document.getElementById('hp_website').value !== '') return;
+      const pvmPct = parseInt(document.getElementById('f_pvm_pct').value, 10);
+      const pvpPct = parseInt(document.getElementById('f_pvp_pct').value, 10);
+      if (Number.isNaN(pvmPct) || Number.isNaN(pvpPct) || (pvmPct + pvpPct !== 100)) return showError('Los porcentajes de PvM y PvP deben sumar 100%.');
+      const launchDate = document.getElementById('f_launch_date').value;
+      const file = document.getElementById('f_banner_file').files?.[0];
+      if (!file || !ALLOWED_TYPES.includes(file.type) || file.size > MAX_BYTES) return showError('Sube una imagen válida (PNG, JPG, WEBP o GIF, máx. 3 MB).');
+      const website = document.getElementById('f_website').value.trim();
+      const discord = document.getElementById('f_discord').value.trim();
+      if (!isSafeHttpsUrl(website) || !isSafeHttpsUrl(discord)) return showError('Usa enlaces https:// válidos.');
+      const highlightsArr = document.getElementById('f_highlights').value.split(',').map(x => x.trim()).filter(Boolean).slice(0, 5);
+      btn.disabled = true; btn.textContent = 'Subiendo banner...';
+      const ext = file.name.split('.').pop().toLowerCase().replace(/[^a-z0-9]/g, '') || 'png';
+      const filePath = `pending/${crypto.randomUUID()}.${ext}`;
+      const { error: uploadError } = await db.storage.from(BUCKET_NAME).upload(filePath, file, { contentType: file.type, upsert: false });
+      if (uploadError) { btn.disabled = false; btn.textContent = 'Subir Banner y Enviar a Revisión'; return showError('Error al subir el banner.'); }
+      const bannerUrl = db.storage.from(BUCKET_NAME).getPublicUrl(filePath).data.publicUrl;
+      const { error } = await db.from('servers').insert([{
+        name: document.getElementById('f_name').value.trim(),
+        modality: document.getElementById('f_modality').value,
+        platform: document.getElementById('f_platform').value,
+        pvm_pct: pvmPct, pvp_pct: pvpPct,
+        status: document.getElementById('f_status').value,
+        moderation_status: 'pending', is_verified: false,
+        max_level: document.getElementById('f_max_level').value.trim(),
+        rates: document.getElementById('f_rates').value.trim(),
+        launch_date: launchDate,
+        open_date: document.getElementById('f_open_date').value.trim() || launchDate,
+        highlights: highlightsArr.length ? highlightsArr : ['Ficha verificada'],
+        website_url: website, discord_url: discord,
+        streamers_info: document.getElementById('f_streamers').value.trim() || null,
+        banner_url: bannerUrl
+      }]);
+      btn.disabled = false; btn.textContent = 'Subir Banner y Enviar a Revisión';
+      if (error) return showError('No se pudo enviar la solicitud.');
+      document.getElementById('publicSubmitForm').reset();
+      document.getElementById('focusRatioPreview').textContent = 'Completa ambos %';
+      document.getElementById('f_banner_preview').classList.add('hidden');
+      feedback.textContent = '¡Ficha y banner enviados! Quedaron en revisión privada.';
+      feedback.className = 'rounded-xl border border-emerald-500/40 bg-emerald-500/10 p-3 text-xs font-semibold text-emerald-300';
+      feedback.classList.remove('hidden');
+    }
+
+    loadApprovedServersAndReviews();
+  </script>
+</body>
+</html>
