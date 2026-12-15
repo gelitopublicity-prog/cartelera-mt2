@@ -540,7 +540,7 @@
       <form id="publicSubmitForm" onsubmit="handlePublicSubmit(event)" class="mt-6 space-y-4">
         <input type="text" id="hp_website" name="hp_website" tabindex="-1" autocomplete="off" class="hidden" />
         <div>
-          <label class="mb-1 block text-xs font-semibold text-gray-300">Logo o Banner del Servidor (PNG, JPG, WEBP, GIF • máx. 3 MB) *</label>
+          <label class="mb-1 block text-xs font-semibold text-gray-300">Logo o Banner del Servidor (PNG, JPG, WEBP, GIF • máx. 5 MB) *</label>
           <input required id="f_banner_file" type="file" accept="image/png,image/jpeg,image/webp,image/gif" onchange="previewUpload('f_banner_file', 'f_banner_preview')" class="w-full rounded-xl border border-white/10 bg-obsidian px-3.5 py-2 text-xs text-gray-200 file:mr-3 file:rounded-lg file:border-0 file:bg-gold file:px-3 file:py-1.5 file:font-bold file:text-obsidian" />
           <img id="f_banner_preview" alt="Vista previa" class="mt-2 hidden h-32 w-full rounded-xl border border-white/10 object-cover" />
         </div>
@@ -658,7 +658,7 @@
     const FALLBACK_BANNER = 'https://i.ibb.co/HDtRhx2m/Escritorio-gaming-con-logo-Gelito-Digital.png';
     const ARRADOR_MEDIA_URL = 'https://atxnenqiervkabpylult.supabase.co/storage/v1/object/public/server-banners/Arrador.png';
     const ALLOWED_TYPES = ['image/png', 'image/jpeg', 'image/webp', 'image/gif'];
-    const MAX_BYTES = 3 * 1024 * 1024;
+    const MAX_BYTES = 5 * 1024 * 1024;
 
     const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
@@ -1268,7 +1268,7 @@
       if (Number.isNaN(pvmPct) || Number.isNaN(pvpPct) || (pvmPct + pvpPct !== 100)) return showError('Los porcentajes de PvM y PvP deben sumar 100%.');
       const launchDate = document.getElementById('f_launch_date').value;
       const file = document.getElementById('f_banner_file').files?.[0];
-      if (!file || !ALLOWED_TYPES.includes(file.type) || file.size > MAX_BYTES) return showError('Sube una imagen válida (PNG, JPG, WEBP o GIF, máx. 3 MB).');
+      if (!file || !ALLOWED_TYPES.includes(file.type) || file.size > MAX_BYTES) return showError('Sube una imagen válida (PNG, JPG, WEBP o GIF, máx. 5 MB).');
       const website = document.getElementById('f_website').value.trim();
       const discord = document.getElementById('f_discord').value.trim();
       if (!isSafeHttpsUrl(website) || !isSafeHttpsUrl(discord)) return showError('Usa enlaces https:// válidos.');
